@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DestinyAI - Unlock Your Palm Secrets</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at top, #1a1a2e, #0f0f1a);
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    font-size: 2.6rem;
+    margin-top: 50px;
+    background: linear-gradient(90deg, #a855f7, #6366f1);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    opacity: 0.8;
+    margin-bottom: 40px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 30px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 30px rgba(168,85,247,0.3);
+}
+
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    margin-top: 15px;
+    font-size: 1rem;
+}
+
+input, select {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+select option {
+    background: #1a1a2e;
+    color: white;
+}
+
+button {
+    background: linear-gradient(90deg, #8b5cf6, #6366f1);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(139,92,246,0.6);
+}
+
+#result {
+    margin-top: 40px;
+    text-align: left;
+    white-space: pre-line;
+    line-height: 1.6;
+}
+
+.loader {
+    margin-top: 20px;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.footer {
+    margin-top: 40px;
+    font-size: 0.8rem;
+    opacity: 0.5;
+}
+</style>
+</head>
+<body>
+
+<h1>Unlock Your Destiny 🔮</h1>
+<p class="subtitle">AI-powered palm reading experience.</p>
+
+<div class="container">
+    <input type="text" id="name" placeholder="Enter your name" />
+
+    <select id="language">
+        <option value="ಕನ್ನಡ">Kannada</option>
+<option value="हिन्दी">Hindi</option>
+<option value="தமிழ்">Tamil</option>
+<option value="తెలుగు">Telugu</option>
+    </select>
+
+    <input type="file" id="image" accept="image/*" />
+
+    <button onclick="analyze()">Analyze My Palm</button>
+
+    <div class="loader" id="loader" style="display:none;">
+        Reading your energy... ✨
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<div class="footer">
+    Entertainment-based AI insights.
+</div>
+
+<script>
+async function analyze() {
+
+    const file = document.getElementById("image").files[0];
+    const name = document.getElementById("name").value;
+    const language = document.getElementById("language").value;
+    const resultDiv = document.getElementById("result");
+    const loader = document.getElementById("loader");
+
+    if (!file) {
+        alert("Please upload your palm image.");
+        return;
+    }
+
+    loader.style.display = "block";
+    resultDiv.innerHTML = "";
+
+    const reader = new FileReader();
+
+    reader.onload = async function() {
+        const base64 = reader.result;
+
+        const response = await fetch("http://localhost:5000/analyze-palm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                imageBase64: base64,
+                name: name,
+                language: language
+            })
+        });
+
+        const data = await response.json();
+
+        loader.style.display = "none";
+        resultDiv.innerHTML = data.reading;
+    };
+
+    reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>
