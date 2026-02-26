@@ -95,13 +95,15 @@ button:hover {
 <p class="subtitle">AI-powered palm reading experience.</p>
 
 <div class="container">
+
     <input type="text" id="name" placeholder="Enter your name" />
 
     <select id="language">
         <option value="ಕನ್ನಡ">Kannada</option>
-<option value="हिन्दी">Hindi</option>
-<option value="தமிழ்">Tamil</option>
-<option value="తెలుగు">Telugu</option>
+        <option value="हिन्दी">Hindi</option>
+        <option value="தமிழ்">Tamil</option>
+        <option value="తెలుగు">Telugu</option>
+        <option value="English">English</option>
     </select>
 
     <input type="file" id="image" accept="image/*" />
@@ -141,20 +143,45 @@ async function analyze() {
     reader.onload = async function() {
         const base64 = reader.result;
 
-        const response = await fetch("http://localhost:5000/analyze-palm", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                imageBase64: base64,
-                name: name,
-                language: language
-            })
-        });
+        // 🔥 AUTO environment detection
+        const API_URL =
+            window.location.hostname === "localhost" ||
+            window.location.hostname === "127.0.0.1"
+                ? "http://localhost:5000/analyze-palm"
+                : "https://astro-11y3.onrender.com/analyze-palm";
 
-        const data = await response.json();
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    imageBase64: base64,
+                    name: name,
+                    language: language
+                })
+            });
 
-        loader.style.display = "none";
-        resultDiv.innerHTML = data.reading;
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const data = await response.json();
+
+            loader.style.display = "none";
+
+            if (data.reading) {
+                resultDiv.innerHTML = data.reading;
+            } else if (data.error) {
+                resultDiv.innerHTML = "Error: " + data.error;
+            } else {
+                resultDiv.innerHTML = "Unexpected response from server.";
+            }
+
+        } catch (error) {
+            loader.style.display = "none";
+            resultDiv.innerHTML = "Connection failed. Please try again later.";
+            console.error(error);
+        }
     };
 
     reader.readAsDataURL(file);
